@@ -6,9 +6,10 @@ Security fixes and advisories cover the active `ego-pod` pipeline and specificat
 
 | Component / Artifact | Version / Branch | Supported |
 | --- | --- | --- |
-| `ego-pod` Python Pipeline (`release/dev`) & Schemas (`schema/`) | `main` / current `0.x` baseline | Yes |
+| `ego-pod` Python Pipeline, `Ego School` & Loopback Service (`release/dev`) | `main` / `0.3.x` (latest: `v0.3.0`; source / GitHub Release) | Yes |
+| `Ego_Package` Schemas (`schema/`) | `main` / `1.0` | Yes |
 | Architectural Blueprints (`docs/`) | `main` | Yes |
-| Unmaintained experimental snapshots | Pre-baseline commits | No |
+| Unmaintained experimental snapshots | `< 0.3.0` | No |
 
 ## Security Scope
 
