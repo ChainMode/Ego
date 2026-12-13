@@ -20,7 +20,17 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterator
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener, urlopen
+
+
+def _open_url_respecting_loopback(req: Any, timeout: float | None = None) -> Any:
+    """Bypass system HTTP(S) proxy for loopback endpoints to avoid proxy HTTP 400 interception."""
+    target_url = req.full_url if isinstance(req, Request) else str(req)
+    host = (urlparse(target_url).hostname or "").lower()
+    if host in ("127.0.0.1", "localhost", "::1"):
+        opener = build_opener(ProxyHandler({}))
+        return opener.open(req) if timeout is None else opener.open(req, timeout=timeout)
+    return urlopen(req) if timeout is None else urlopen(req, timeout=timeout)  # noqa: S310
 
 from ego_pod.collector.base import Category, CollectedFile, SourceAdapter
 from ego_pod.collector.url import (
@@ -241,7 +251,7 @@ class CloudSourceAdapter(SourceAdapter):
             query_params.append(("prefix", prefix))
         list_url = f"{base_object_prefix}?{urlencode(sorted(query_params))}"
 
-        open_fn = self._opener if self._opener is not None else urlopen
+        open_fn = self._opener if self._opener is not None else _open_url_respecting_loopback
         list_headers = _build_sigv4_headers(
             method="GET",
             url=list_url,

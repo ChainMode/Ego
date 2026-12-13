@@ -8,7 +8,9 @@ from pathlib import Path
 import time
 from typing import Any
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
+
+_LOOPBACK_OPENER = build_opener(ProxyHandler({}))
 
 import numpy as np
 import pytest
@@ -118,7 +120,7 @@ def _build_signed_grid_pod(tmp_path: Path, *, signed: bool = True) -> Path:
 
 
 def _http_get_json(url: str) -> tuple[int, dict[str, Any]]:
-    with urlopen(url, timeout=5.0) as resp:  # noqa: S310 - 仅连接本地临时 127.0.0.1 端口
+    with _LOOPBACK_OPENER.open(url, timeout=5.0) as resp:  # noqa: S310 - 仅连接本地临时 127.0.0.1 端口
         return resp.status, json.loads(resp.read().decode("utf-8"))
 
 
@@ -131,7 +133,7 @@ def _http_post_json(url: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]
         method="POST",
     )
     try:
-        with urlopen(req, timeout=5.0) as resp:  # noqa: S310
+        with _LOOPBACK_OPENER.open(req, timeout=5.0) as resp:  # noqa: S310
             return resp.status, json.loads(resp.read().decode("utf-8"))
     except HTTPError as err:
         return err.code, json.loads(err.read().decode("utf-8"))
